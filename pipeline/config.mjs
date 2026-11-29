@@ -22,6 +22,7 @@ export const SOURCES = [
   { id: 'otc', name: 'OverTheCap (via nflverse)', what: 'Contract terms and year-by-year cap figures', url: 'https://overthecap.com' },
   { id: 'pfr', name: 'Pro Football Reference (via nflverse)', what: 'Advanced charting stats and snap counts', url: 'https://www.pro-football-reference.com' },
   { id: 'espn', name: 'ESPN', what: 'Current roster, depth chart, injuries, schedule, standings, matchup projections and headlines', url: 'https://www.espn.com/nfl/team/_/name/det/detroit-lions' },
+  { id: 'news', name: 'Google News search', what: 'Additional player headlines from other outlets: headline, outlet and link only', url: 'https://news.google.com' },
   { id: 'wikipedia', name: 'Wikipedia', what: 'Biographical background text', url: 'https://en.wikipedia.org', license: 'CC BY-SA 4.0' },
   { id: 'wikidata', name: 'Wikidata', what: 'Family links and official social accounts', url: 'https://www.wikidata.org', license: 'CC0' },
 ]

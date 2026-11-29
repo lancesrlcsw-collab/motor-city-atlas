@@ -8,6 +8,7 @@ import * as espn from './espn.mjs'
 import { loadContracts } from './contracts.mjs'
 import { loadPbp } from './pbp.mjs'
 import { loadWiki } from './wiki.mjs'
+import { loadPlayerNews, mergeNews } from './news.mjs'
 import { buildRoster, assignDepth } from './roster.mjs'
 import { derive, poolOf, buildPercentiles } from './metrics.mjs'
 import { buildLeagueRanks, buildSchedule, recordFrom, buildMatchup, buildCap, RANK_LABELS } from './team.mjs'
@@ -47,6 +48,8 @@ const [espnSchedule, standings, leagueInjuries, teamNews, transactions] = await 
   espn.loadSchedule(SEASON), espn.loadStandings(SEASON), espn.loadInjuries(), espn.loadTeamNews(), espn.loadTransactions(SEASON),
 ])
 const espnAthletes = await espn.loadAthletes(players.map((p) => p.espnId).filter(Boolean))
+log('Searching for player headlines')
+const playerNews = await loadPlayerNews(players.map((p) => ({ id: p.id, name: p.name })))
 log('Loading Wikipedia / Wikidata backgrounds')
 const wiki = await loadWiki(players.map((p) => ({ key: p.id, espnId: p.espnId, pfrId: p.pfrId, name: p.name, birthDate: p.bio.birthDate })))
 log(`  ${Object.keys(wiki).length} of ${players.length} players matched`)
@@ -242,7 +245,7 @@ for (const p of players) {
     reports,
     weeklyStatus: p.gsis ? weeklyStatus[p.gsis] || [] : [],
     espn: ea && !ea.error ? { summaryLabel: ea.summaryLabel, summary: ea.summary, birthPlace: ea.birthPlace, draftText: ea.draftText } : null,
-    news: ea?.news || [],
+    news: mergeNews(p, ea?.news || [], teamNews, playerNews[p.id] || []),
     wiki: w,
     transactions: transactions.filter((t) => t.text && p.last && t.text.includes(p.name)).slice(0, 12),
     links: compact({

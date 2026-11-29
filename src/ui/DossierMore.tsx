@@ -247,22 +247,33 @@ export function StoryTab({ d }: { d: Dossier }) {
 
 export function NewsTab({ d }: { d: Dossier }) {
   const news = d.news || []
+  const cutoff = Date.now() - 30 * 864e5
+  const recent = news.filter((n) => n.published && new Date(n.published).getTime() >= cutoff)
+  const earlier = news.filter((n) => !recent.includes(n))
+  const list = (items: typeof news) => (
+    <ul className="news">
+      {items.map((n) => (
+        <li key={n.url}>
+          <a href={n.url} target="_blank" rel="noreferrer">{n.headline}</a>
+          {n.description && <p className="muted">{n.description}</p>}
+          <span className="faint small">{n.source}{n.published ? ` · ${timeAgo(n.published)}` : ''}</span>
+        </li>
+      ))}
+    </ul>
+  )
   return (
     <>
       <section className="card">
-        <h3>Headlines</h3>
-        {news.length === 0 && <p className="muted">No recent stories are tagged to {d.name}.</p>}
-        <ul className="news">
-          {news.map((n) => (
-            <li key={n.url}>
-              <a href={n.url} target="_blank" rel="noreferrer">{n.headline}</a>
-              {n.description && <p className="muted">{n.description}</p>}
-              <span className="faint small">{n.source}{n.published ? ` · ${timeAgo(n.published)}` : ''}</span>
-            </li>
-          ))}
-        </ul>
+        <h3>Last 30 days</h3>
+        {recent.length === 0 ? <p className="muted">No headlines about {d.name} in the last 30 days.</p> : list(recent)}
       </section>
-      <p className="source">Headlines link to the original reporting at ESPN. Stories are listed when ESPN tags them to this player.</p>
+      {earlier.length > 0 && (
+        <section className="card">
+          <h3>Earlier</h3>
+          {list(earlier)}
+        </section>
+      )}
+      <p className="source">Headlines link to the original reporting. They come from ESPN and from a news search for the player’s name, which can include other outlets; this site shows the headline, outlet and date only.</p>
     </>
   )
 }
